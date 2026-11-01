@@ -16,18 +16,26 @@ La meta es que no tengas que instalar nada manualmente, solo levantar contenedor
     ```bash
     git clone https://github.com/Edro08/docker.git
     ```
-2. Entra a la carpeta del servicio que quieras usar (por ejemplo database u open-webui).
-3. Configura variables de entorno
-   - Si existe un .env ajusta las variables según necesites.
-4. Levanta el stack
+ 2. **Importante:** Levanta primero el stack `database` ya que es la base para los demás servicios.
+ 
+     ```bash
+    cd database
+    ```
     ```bash
     docker compose up -d
     ```
-5. Detén el stack
+ 3. Entra a la carpeta del servicio que quieras usar (por ejemplo keycloak u open-webui).
+ 4. Configura variables de entorno
+    - Si existe un `.env` ajusta las variables según necesites.
+ 5. Levanta el stack
+    ```bash
+    docker compose up -d
+    ```
+ 6. Detén el stack
     ```bash
     docker compose down
     ```
-6. Ver logs en tiempo real
+ 7. Ver logs en tiempo real
     ```bash
     docker compose logs -f
     ```
@@ -49,25 +57,38 @@ Stack de bases de datos para desarrollo local.
 
 ### 🔹 Open WebUI
 Stack para experimentar con modelos de lenguaje mediante una interfaz web.
+- **Nota:** Requiere el stack `database` levantado previamente.
 - **Incluye:**
   - Contenedor `open-webui`
-  - PostgreSQL para almacenamiento de datos
+  - Usa PostgreSQL del stack `database/` para almacenamiento de datos
 - **Puerto expuesto:**
   - Open WebUI → `localhost:3000`
-- **Persistencia:** Los datos se guardan en volúmenes para no perder la configuración.
+- **Persistencia:** Los datos de la aplicación se guardan en volúmenes para no perder la configuración.
 - **Configuración:** Variables de entorno definidas en `.env`.
 
 ### 🔹 Keycloak
 Stack para autenticación y gestión de identidades (SSO).
+- **Nota:** Requiere el stack `database` levantado previamente.
 - **Incluye:**
-  - Contenedor `Keycloak 26.3.5`
-  - Base de datos `MySQL 8`
+  - Contenedor `Keycloak 26.7.2`
+  - Usa MySQL del stack `database/` como base de datos
 - **Puerto expuesto:**
   - Keycloak → `localhost:8080`
-  - MySQL → `localhost:3306`
-- **Persistencia:** Los datos de MySQL se almacenan en volumen Docker (mysql-data) y no se pierden al reiniciar contenedores.
+- **Persistencia:** Los datos de la base de datos se almacenan en el volumen del stack `database/` y no se pierden al reiniciar contenedores.
 - **Configuración:** Variables de entorno definidas en `.env`.
 - **Uso previsto:** Pruebas de login, OAuth2 y gestión de usuarios en entornos locales.
+
+### 🔹 Observability
+Stack de observabilidad, recolección de métricas y visualización para Keycloak y servicios auxiliares.
+- **Nota:** Requiere la red `net-dev` y Keycloak con métricas habilitadas (`KC_METRICS_ENABLED: true`).
+- **Incluye:**
+  - Prometheus (TSDB y motor de recolección de métricas)
+  - Grafana con fuentes de datos y dashboards preconfigurados para Keycloak
+- **Puertos expuestos:**
+  - Grafana → `localhost:3000` (Usuario: `admin` / Contraseña: `admin`)
+  - Prometheus → `localhost:9090`
+- **Persistencia:** Volúmenes nombrados de Docker para datos históricos de Prometheus y configuración de Grafana.
+- **Uso previsto:** Monitoreo en tiempo real de rendimiento HTTP, JVM Heap %, hilos, conexiones MySQL y telemetría de autenticación desglosada por Realm y Client ID.
 
 ---
 
@@ -75,4 +96,3 @@ Stack para autenticación y gestión de identidades (SSO).
 - Este proyecto es para uso en entornos locales o de desarrollo. 
 - No uses credenciales reales de producción. 
 - Su uso en producción es bajo tu propia responsabilidad.
-
