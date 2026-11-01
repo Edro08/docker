@@ -1,0 +1,41 @@
+services:
+  # Servicio de Floci (Emulador de AWS)
+  # Imagen para simular servicios de AWS como S3, SQS, SNS, etc.
+  # Reinicio automático si el contenedor se cae
+  floci:
+    # Imagen de Floci
+    image: floci/floci:latest
+    # Nombre del contenedor
+    container_name: floci-aws
+    # Reinicio automático
+    restart: always
+    # Puertos expuestos al host (4566 es el puerto estándar)
+    ports:
+      - "4566:4566"
+    # Variables de entorno (puedes agregar un env_file si lo prefieres)
+    environment:
+      # Región por defecto de AWS
+      - DEFAULT_REGION=us-east-1
+    # Volumen para persistir la data simulada de AWS si reinicias
+    volumes:
+      - floci-data:/data
+      # Socket de Docker necesario para algunos emuladores
+      - /var/run/docker.sock:/var/run/docker.sock
+    # Red del contenedor
+    networks:
+      - floci-dev
+
+# Sección de volúmenes
+# Volúmenes declarados para persistencia de datos
+volumes:
+  # Volumen para persistir la data de Floci
+  floci-data:
+
+# Red de Docker
+# Red bridge llamada 'floci-dev' para que los contenedores se comuniquen
+networks:
+  floci-dev:
+    # Nombre de la red
+    name: floci-dev
+    # Tipo de red bridge
+    driver: bridge

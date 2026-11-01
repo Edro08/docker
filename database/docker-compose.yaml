@@ -34,7 +34,7 @@ services:
       - mysql-data:/var/lib/mysql
     # Red del contenedor
     networks:
-      - db-dev
+      - net-dev
 
   # Servicio de PostgreSQL
   # Imagen oficial de PostgreSQL versión 16
@@ -57,12 +57,12 @@ services:
       # Contraseña del usuario administrador
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       # (Opcional) Base de datos que se crea al iniciar
-      POSTGRES_DB: ${POSTGRES_DB}
+      # POSTGRES_DB: ${POSTGRES_DB}
       # (Opcional) Usuario adicional
       POSTGRES_USER_CUSTOM: ${POSTGRES_USER_CUSTOM}
       # (Opcional) Contraseña del usuario adicional
       POSTGRES_PASSWORD_CUSTOM: ${POSTGRES_PASSWORD_CUSTOM}
-    # Exponer solo a otros contenedores en la red 'db-dev'
+    # Exponer solo a otros contenedores en la red 'net-dev'
     # expose:
     #   - "5432"
     # Puertos expuestos al host
@@ -73,7 +73,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
     # Red del contenedor
     networks:
-      - db-dev
+      - net-dev
 
 # Sección de volúmenes
 # Volúmenes declarados para persistencia de datos
@@ -86,8 +86,8 @@ volumes:
 # Red de Docker
 # Red bridge llamada 'db-dev' para que los contenedores se comuniquen
 networks:
-  db-dev:
+  net-dev:
     # Nombre de la red
-    name: db-dev
+    name: net-dev
     # Tipo de red bridge
     driver: bridge
