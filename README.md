@@ -24,7 +24,7 @@ La meta es que no tengas que instalar nada manualmente, solo levantar contenedor
     ```bash
     docker compose up -d
     ```
- 3. Entra a la carpeta del servicio que quieras usar (por ejemplo keycloak u open-webui).
+ 3. Entra a la carpeta del servicio que quieras usar (por ejemplo keycloak u ollama).
  4. Configura variables de entorno
     - Si existe un `.env` ajusta las variables según necesites.
  5. Levanta el stack
@@ -55,15 +55,26 @@ Stack de bases de datos para desarrollo local.
 - **Persistencia:** Los datos se almacenan en volúmenes de Docker y no se pierden al reiniciar contenedores.
 - **Configuración:** Usuarios, contraseñas y nombres de base definidos en el archivo `.env`.
 
-### 🔹 Open WebUI
-Stack para experimentar con modelos de lenguaje mediante una interfaz web.
-- **Nota:** Requiere el stack `database` levantado previamente.
+### 🔹 Valkey
+Stack de caché y almacenamiento en memoria clave-valor (fork open source 100% compatible con Redis), acompañado de interfaz web.
+- **Nota:** Requiere la red `net-dev` (creada con el stack `database`).
 - **Incluye:**
-  - Contenedor `open-webui`
-  - Usa PostgreSQL del stack `database/` para almacenamiento de datos
+  - Contenedor `valkey` (`valkey/valkey:8-alpine`) con persistencia AOF habilitada
+  - Contenedor `redisinsight` (`redis/redisinsight:latest`) preconfigurado para conectarse a `valkey`
+- **Puertos expuestos:**
+  - Valkey → `localhost:6379` (y accesible internamente en `valkey:6379` desde otros contenedores en `net-dev`)
+  - RedisInsight WebUI → `localhost:5540`
+- **Persistencia:** Los datos de Valkey se guardan en el volumen `valkey-data` y la configuración de la UI en `redisinsight-data`.
+- **Configuración:** Puerto y contraseña definidos en `.env`.
+
+### 🔹 Ollama
+Stack para ejecutar modelos de lenguaje (LLM) localmente con aceleración por GPU NVIDIA.
+- **Nota:** Requiere la red `net-dev` (creada con el stack `database`) y Docker Desktop con backend WSL2 + drivers NVIDIA.
+- **Incluye:**
+  - Contenedor `ollama` (`ollama/ollama:latest`)
 - **Puerto expuesto:**
-  - Open WebUI → `localhost:3000`
-- **Persistencia:** Los datos de la aplicación se guardan en volúmenes para no perder la configuración.
+  - Ollama API → `localhost:11434` (y accesible internamente en `http://ollama:11434` desde otros contenedores en `net-dev`)
+- **Persistencia:** Los modelos descargados se almacenan en el volumen `ollama-data`.
 - **Configuración:** Variables de entorno definidas en `.env`.
 
 ### 🔹 Keycloak
@@ -89,6 +100,16 @@ Stack de observabilidad, recolección de métricas y visualización para Keycloa
   - Prometheus → `localhost:9090`
 - **Persistencia:** Volúmenes nombrados de Docker para datos históricos de Prometheus y configuración de Grafana.
 - **Uso previsto:** Monitoreo en tiempo real de rendimiento HTTP, JVM Heap %, hilos, conexiones MySQL y telemetría de autenticación desglosada por Realm y Client ID.
+
+### 🔹 qBittorrent
+Stack de cliente BitTorrent accesible mediante interfaz web (WebUI).
+- **Nota:** Requiere la red `net-dev` (creada con el stack `database`).
+- **Incluye:**
+  - Contenedor `qbittorrent` (`lscr.io/linuxserver/qbittorrent:latest`)
+- **Puertos expuestos:**
+  - WebUI → `localhost:8081` (para evitar conflicto con Keycloak en `8080`)
+  - Torrents (TCP/UDP) → `6881`
+- **Persistencia:** Configuración en el volumen `qbittorrent-config` y descargas en la ruta definida por `QBITTORRENT_DOWNLOADS_PATH` en `.env`.
 
 ---
 

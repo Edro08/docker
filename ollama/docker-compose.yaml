@@ -1,0 +1,28 @@
+services:
+  # Servicio de Ollama con soporte para GPU NVIDIA
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: "no"
+    env_file:
+      - .env
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - net-dev
+
+volumes:
+  ollama-data:
+
+networks:
+  net-dev:
+    external: true
