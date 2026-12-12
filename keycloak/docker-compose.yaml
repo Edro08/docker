@@ -4,8 +4,8 @@ services:
     image: quay.io/keycloak/keycloak:26.8.1
     # Nombre del contenedor
     container_name: keycloak
-    # Reinicio automático
-    restart: always
+    # Sin reinicio automático
+    restart: "no"
     # Archivo de variables de entorno
     env_file:
       - .env

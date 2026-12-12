@@ -1,0 +1,50 @@
+services:
+  # Servicio de Valkey (compatible 100% con Redis)
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: valkey
+    restart: "no"
+    env_file:
+      - .env
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${VALKEY_PASSWORD:-admin}"]
+    ports:
+      - "${VALKEY_PORT:-6379}:6379"
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli -a \"$${VALKEY_PASSWORD:-admin}\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - net-dev
+
+  # Interfaz web para inspeccionar claves y ejecutar comandos en Valkey
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: redisinsight
+    restart: "no"
+    env_file:
+      - .env
+    environment:
+      RI_REDIS_HOST: valkey
+      RI_REDIS_PORT: 6379
+      RI_REDIS_PASSWORD: ${VALKEY_PASSWORD:-admin}
+      RI_REDIS_ALIAS: valkey-local
+    ports:
+      - "${REDISINSIGHT_PORT:-5540}:5540"
+    volumes:
+      - redisinsight-data:/data
+    depends_on:
+      valkey:
+        condition: service_healthy
+    networks:
+      - net-dev
+
+volumes:
+  valkey-data:
+  redisinsight-data:
+
+networks:
+  net-dev:
+    external: true

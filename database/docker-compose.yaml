@@ -8,8 +8,8 @@ services:
     image: mysql:8
     # Nombre del contenedor
     container_name: mysql-server
-    # Reinicio automático
-    restart: always
+    # Sin reinicio automático
+    restart: "no"
     # Archivo de variables de entorno
     env_file:
       - .env
@@ -45,8 +45,8 @@ services:
     image: postgres:16
     # Nombre del contenedor
     container_name: postgres-server
-    # Reinicio automático
-    restart: always
+    # Sin reinicio automático
+    restart: "no"
     # Archivo de variables de entorno
     env_file:
       - .env
